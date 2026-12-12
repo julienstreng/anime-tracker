@@ -14,3 +14,18 @@ export async function getAnimes() {
   if (error) throw new Error(error.message)
   return data
 }
+
+export function getPopularAnimes(animes) {
+  return [...animes].sort((a, b) => b.rating - a.rating).slice(0, 5)
+}
+
+export function getRecentAnimes(animes) {
+  return [...animes]
+    .sort((a, b) => new Date(b.date_diffusion) - new Date(a.date_diffusion))
+    .slice(0, 5)
+}
+
+export function getMostPopularAndRecentAnime(animes) {
+  const recents = getRecentAnimes(animes)
+  return [...recents].sort((a, b) => b.rating - a.rating)[0]
+}

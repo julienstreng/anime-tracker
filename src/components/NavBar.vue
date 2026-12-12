@@ -3,7 +3,6 @@
     <RouterLink to="/" class="logo">Anime Tracker</RouterLink>
     <div class="links">
       <RouterLink to="/">Accueil</RouterLink>
-      <RouterLink to="/collection">Ma collection</RouterLink>
       <RouterLink to="/profile">Profil</RouterLink>
       <RouterLink to="/login">Connexion</RouterLink>
     </div>
