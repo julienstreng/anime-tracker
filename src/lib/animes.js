@@ -68,3 +68,17 @@ export async function getCommentsByAnime(animeId) {
   }
   return data
 }
+
+export async function getUserByEmail(email) {
+  const { data, error } = await supabase
+  .from('users')
+  .select('*')
+  .eq('email', email)
+  .single()
+  
+  if (error) {
+    console.error(error)
+    return null
+  }
+  return data
+}

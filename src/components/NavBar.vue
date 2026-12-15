@@ -1,23 +1,95 @@
+<script setup>
+import { useRoute } from 'vue-router'
+
+const route = useRoute()
+
+const links = [
+  { to: '/', label: 'Accueil' },
+  { to: '/anime/1', label: "Détail d'un anime", match: '/anime' },
+  { to: '/profile', label: 'Mon profil' },
+]
+
+function isActive(link) {
+  const path = link.match ?? link.to
+  return path === '/' ? route.path === '/' : route.path.startsWith(path)
+}
+</script>
+
 <template>
-  <nav class="navbar">
-    <RouterLink to="/" class="logo">Anime Tracker</RouterLink>
-    <div class="links">
-      <RouterLink to="/">Accueil</RouterLink>
-      <RouterLink to="/profile">Profil</RouterLink>
-      <RouterLink to="/login">Connexion</RouterLink>
+  <header class="navbar">
+    <div class="left">
+      <RouterLink to="/" class="logo">📖 Anime-Tracker</RouterLink>
+
+      <nav class="links">
+        <RouterLink
+          v-for="link in links"
+          :key="link.to"
+          :to="link.to"
+          :class="{ active: isActive(link) }"
+        >
+          {{ link.label }}
+        </RouterLink>
+      </nav>
     </div>
-  </nav>
+
+    <div class="auth">
+      <RouterLink to="/login" class="btn btn-outline">Se connecter</RouterLink>
+      <RouterLink to="/signup" class="btn btn-filled">S'inscrire</RouterLink>
+    </div>
+  </header>
 </template>
 
 <style scoped>
 .navbar {
   display: flex;
   justify-content: space-between;
-  padding: 1rem;
-  border-bottom: 1px solid black;
+  align-items: center;
+  padding: 0.75rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+.left {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+.logo {
+  font-weight: 600;
+  color: var(--text);
+  text-decoration: none;
 }
 .links {
   display: flex;
-  gap: 1rem;
+  gap: 1.25rem;
+}
+.links a {
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.9rem;
+  padding-bottom: 2px;
+}
+.links a.active {
+  color: var(--accent);
+  border-bottom: 2px solid var(--accent);
+}
+.auth {
+  display: flex;
+  gap: 0.5rem;
+}
+.btn {
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  border: 1px solid var(--accent);
+}
+.btn-outline {
+  color: var(--accent);
+  background: transparent;
+}
+.btn-filled {
+  color: white;
+  background: var(--accent);
 }
 </style>

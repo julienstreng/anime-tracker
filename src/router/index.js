@@ -1,13 +1,14 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
 import AnimeDetailView from '../views/AnimeDetailView.vue'
-import LoginView from '../views/LoginView.vue'
 import ProfileView from '../views/ProfileView.vue'
+import AuthView from '../views/AuthView.vue'
 
 const routes = [
   { path: '/', component: HomeView },
   { path: '/anime/:id', component: AnimeDetailView },
-  { path: '/login', component: LoginView },
+  { path: '/login', component: AuthView },
+  { path: '/signup', component: AuthView },
   { path: '/profile', component: ProfileView },
 ]
 
