@@ -16,16 +16,55 @@ export async function getAnimes() {
 }
 
 export function getPopularAnimes(animes) {
-  return [...animes].sort((a, b) => b.rating - a.rating).slice(0, 5)
+  return [...animes].sort((a, b) => b.rating - a.rating).slice(0, 4)
 }
 
 export function getRecentAnimes(animes) {
   return [...animes]
     .sort((a, b) => new Date(b.date_diffusion) - new Date(a.date_diffusion))
-    .slice(0, 5)
+    .slice(0, 4)
 }
 
 export function getMostPopularAndRecentAnime(animes) {
   const recents = getRecentAnimes(animes)
   return [...recents].sort((a, b) => b.rating - a.rating)[0]
+}
+
+export async function getAnimeById(id) {
+  const { data, error } = await supabase
+    .from('animes')
+    .select('*')
+    .eq('id', id)
+    .single()
+  if (error) {
+    console.error(error)
+    return null
+  }
+  return data
+}
+
+export async function getEpisodesByAnime(animeId) {
+  const { data, error } = await supabase
+    .from('episodes')
+    .select('*')
+    .eq('anime_id', animeId)
+    .order('number', { ascending: false })
+  if (error) {
+    console.error(error)
+    return []
+  }
+  return data
+}
+
+export async function getCommentsByAnime(animeId) {
+  const { data, error } = await supabase
+    .from('commentaires')
+    .select('*, users(username)')
+    .eq('anime_id', animeId)
+    .order('created_at', { ascending: false })
+  if (error) {
+    console.error(error)
+    return []
+  }
+  return data
 }

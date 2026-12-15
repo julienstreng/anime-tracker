@@ -18,8 +18,8 @@ defineProps({
 
 <style scoped>
 .list {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
   gap: 1rem;
 }
 </style>
