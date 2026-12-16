@@ -16,9 +16,14 @@ const profile = ref({
 
 
 onMounted(async () => {
-  console.log('User in ProfileView:', user.value)
+  if (!user.value) { // si l'utilisateur n'est pas connecté, on peut rediriger vers la page de connexion ou afficher un message d'erreur
+    console.error('Utilisateur non connecté')
+
+  }
+  else {
   const userData = await getUserByEmail(user.value.email)
   profile.value = userData
+  }
 })
 
 const stats = ref({
