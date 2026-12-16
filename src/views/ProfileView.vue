@@ -1,5 +1,8 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted, inject } from 'vue'
+import { getUserByEmail } from '../lib/users.js'
+
+const user = inject('authUser')
 
 const profile = ref({
   username: 'OnePieceFan',
@@ -9,6 +12,13 @@ const profile = ref({
   city: 'Tokyo',
   country: 'Japon',
   role: 'user',
+})
+
+
+onMounted(async () => {
+  console.log('User in ProfileView:', user.value)
+  const userData = await getUserByEmail(user.value.email)
+  profile.value = userData
 })
 
 const stats = ref({

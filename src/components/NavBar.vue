@@ -1,6 +1,15 @@
 <script setup>
 import { useRoute } from 'vue-router'
 
+defineProps({
+  user: {
+    type: Object,
+    default: null,
+  },
+})
+
+defineEmits(['logout'])
+
 const route = useRoute()
 
 const links = [
@@ -31,8 +40,12 @@ function isActive(link) {
         </RouterLink>
       </nav>
     </div>
-
-    <div class="auth">
+<div v-if="user" class="user-profile">
+        <span class="avatar avatar-placeholder" aria-hidden="true">👤</span>
+        <span class="user-name">{{ user.email }}</span>
+        <button @click="$emit('logout')" class="logout">Logout</button>
+      </div>
+    <div v-else class="auth">
       <RouterLink to="/login" class="btn btn-outline">Se connecter</RouterLink>
       <RouterLink to="/signup" class="btn btn-filled">S'inscrire</RouterLink>
     </div>

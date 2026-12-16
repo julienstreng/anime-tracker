@@ -2,22 +2,40 @@
 import { RouterView } from 'vue-router'
 import NavBar from './components/NavBar.vue'
 import Footer from './components/Footer.vue'
-import supabase from './lib/supabaseClient.js'
-import { onMounted, ref } from 'vue'
+import { supabase } from './lib/supabaseClient.js'
+import { onMounted, ref, onUnmounted, provide } from 'vue'
 
 const user = ref(null)
+let authSubscription
 
-onMounted(async () => {
-  const { data } = await supabase.auth.getUser()
-  user.value = session?.user ?? null
+async function logout() {
+  // authError.value = ''
+  const { error } = await supabase.auth.signOut()
+ // if (error) authError.value = error.message
+}
+
+onMounted(() => {
+  const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+    user.value = session?.user ?? null
+   // authError.value = ''
+  })
+
+   authSubscription = data.subscription
 })
+
+onUnmounted(() => {
+  authSubscription?.unsubscribe()
+})
+
+provide('authUser', user)
 </script>
 
 <template>
-  <NavBar />
+  <NavBar :user="user" @logout="logout" />
   <main>
     <RouterView />
   </main>
+
   <Footer />
 </template>
 
