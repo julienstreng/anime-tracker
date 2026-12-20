@@ -17,9 +17,18 @@ defineProps({
 </template>
 
 <style scoped>
+section {
+  margin-bottom: 2.5rem;
+}
+h2 {
+  font-size: 1.2rem;
+  margin: 0 0 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
 .list {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap: 1rem;
 }
 </style>

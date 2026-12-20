@@ -1,13 +1,5 @@
 import { supabase } from './supabaseClient'
 
-// const restaurantFields = ['name', 'mark', 'hours', 'rating', 'status', 'color', 'logo', 'image']
-
-// function toRestaurantPayload(restaurant) {
-//  return Object.fromEntries(
-//   restaurantFields.map((field) => [field, String(restaurant[field] ?? '').trim()]),
-//  )
-// }
-
 export async function getAnimes() {
   const { data, error } = await supabase.from('animes').select('*').order('id')
 
@@ -58,8 +50,8 @@ export async function getEpisodesByAnime(animeId) {
 
 export async function getCommentsByAnime(animeId) {
   const { data, error } = await supabase
-    .from('commentaires')
-    .select('*, users(username)')
+    .from('comments')
+    .select('*')
     .eq('anime_id', animeId)
     .order('created_at', { ascending: false })
   if (error) {
@@ -69,16 +61,15 @@ export async function getCommentsByAnime(animeId) {
   return data
 }
 
-export async function getUserByEmail(email) {
+export async function addComment({ animeId, userId, username, content }) {
   const { data, error } = await supabase
-  .from('users')
-  .select('*')
-  .eq('email', email)
-  .single()
-  
+    .from('comments')
+    .insert({ anime_id: animeId, user_id: userId, username, content })
+    .select()
+    .single()
   if (error) {
     console.error(error)
-    return null
+    return { error }
   }
-  return data
+  return { data }
 }

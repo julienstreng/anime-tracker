@@ -50,12 +50,14 @@ const recentAnimes = computed(() => getRecentAnimes(filteredAnimes.value))
     <HeroAnime v-if="featuredAnime" :anime="featuredAnime" />
 
     <section class="filters">
-      <input
-        v-model="search"
-        type="text"
-        placeholder="Filtrer un anime par titre ou genre..."
-      />
-      <span>{{ filteredAnimes.length }} résultats</span>
+      <div class="search-row">
+        <input
+          v-model="search"
+          type="text"
+          placeholder="Filtrer un anime par titre ou genre..."
+        />
+        <span class="count">{{ filteredAnimes.length }} résultats</span>
+      </div>
 
       <div class="chips">
         <button
@@ -77,22 +79,51 @@ const recentAnimes = computed(() => getRecentAnimes(filteredAnimes.value))
 
 <style scoped>
 .filters {
-  border: 1px solid black;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   padding: 1rem;
   margin-bottom: 2rem;
 }
-.filters input {
-  width: 70%;
-  margin-right: 1rem;
+.search-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+.search-row input {
+  flex: 1;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  font-family: inherit;
+}
+.count {
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-family: ui-monospace, monospace;
 }
 .chips {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin-top: 0.75rem;
+}
+.chips button {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.2rem 0.8rem;
+  font-size: 0.8rem;
+  color: var(--text);
+}
+.chips button:hover {
+  border-color: var(--accent);
 }
 .chips button.active {
-  font-weight: bold;
-  border: 2px solid black;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 600;
 }
 </style>

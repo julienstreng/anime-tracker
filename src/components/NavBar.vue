@@ -1,13 +1,10 @@
 <script setup>
+import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 
-defineProps({
-  user: {
-    type: Object,
-    default: null,
-  },
+const props = defineProps({
+  user: { type: Object, default: null },
 })
-
 defineEmits(['logout'])
 
 const route = useRoute()
@@ -22,6 +19,11 @@ function isActive(link) {
   const path = link.match ?? link.to
   return path === '/' ? route.path === '/' : route.path.startsWith(path)
 }
+
+// pseudo saisi à l'inscription, sinon l'email
+const displayName = computed(
+  () => props.user?.user_metadata?.username ?? props.user?.email,
+)
 </script>
 
 <template>
@@ -40,11 +42,14 @@ function isActive(link) {
         </RouterLink>
       </nav>
     </div>
-<div v-if="user" class="user-profile">
-        <span class="avatar avatar-placeholder" aria-hidden="true">👤</span>
-        <span class="user-name">{{ user.email }}</span>
-        <button @click="$emit('logout')" class="logout">Logout</button>
-      </div>
+
+    <div v-if="user" class="auth">
+      <span class="username">{{ displayName }}</span>
+      <button type="button" class="btn btn-outline" @click="$emit('logout')">
+        Déconnexion
+      </button>
+    </div>
+
     <div v-else class="auth">
       <RouterLink to="/login" class="btn btn-outline">Se connecter</RouterLink>
       <RouterLink to="/signup" class="btn btn-filled">S'inscrire</RouterLink>
@@ -87,15 +92,22 @@ function isActive(link) {
 }
 .auth {
   display: flex;
+  align-items: center;
   gap: 0.5rem;
+}
+.username {
+  font-size: 0.9rem;
+  margin-right: 0.5rem;
 }
 .btn {
   text-decoration: none;
+  font-family: inherit;
   font-size: 0.85rem;
   font-weight: 600;
   padding: 0.5rem 1rem;
   border-radius: 4px;
   border: 1px solid var(--accent);
+  cursor: pointer;
 }
 .btn-outline {
   color: var(--accent);
