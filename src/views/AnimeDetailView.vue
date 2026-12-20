@@ -89,41 +89,60 @@ async function submitComment() {
   if (error) {
     commentError.value = 'Impossible de publier le commentaire.'
   } else {
-    comments.value.unshift(data) 
+    comments.value.unshift(data) // l'ajoute en haut de la liste
     newComment.value = ''
   }
   isPosting.value = false
 }
 
-function formatDate(date) {
+function initials(name) {
+  const parts = (name ?? 'Anonyme').trim().split(/\s+/)
+  return (parts.length > 1 ? parts[0][0] + parts[1][0] : parts[0].slice(0, 2)).toUpperCase()
+}
+
+function timeAgo(date) {
+  const days = Math.floor((Date.now() - new Date(date)) / 86400000)
+  if (days <= 0) return "Aujourd'hui"
+  if (days === 1) return 'Hier'
+  if (days < 30) return `Il y a ${days} jours`
   return new Date(date).toLocaleDateString('fr-FR')
 }
 </script>
 
 <template>
   <div class="page">
-    <RouterLink to="/">← Retour à l'accueil</RouterLink>
+    <RouterLink to="/" class="back">← Retour à l'accueil</RouterLink>
 
     <p v-if="loading">Chargement...</p>
     <p v-else-if="!anime">Anime introuvable.</p>
 
     <div v-else class="layout">
       <aside>
-        <img :src="anime.image" :alt="anime.title" />
+        <img :src="anime.image" :alt="anime.title" class="cover" />
 
-        <div class="box">
+        <div class="box info">
           <h3>Informations</h3>
-          <p>Épisodes : {{ anime.nb_episodes }} ép.</p>
-          <p>Statut : {{ anime.status }}</p>
-          <p>Studio : {{ anime.studio }}</p>
-          <p>Diffusion : {{ anime.date_diffusion }}</p>
-          <p>Note moyenne : {{ anime.rating }} / 10</p>
+          <div class="row">
+            <span>Épisodes</span><strong>{{ anime.nb_episodes }} ép.</strong>
+          </div>
+          <div class="row">
+            <span>Statut</span><strong>{{ anime.status }}</strong>
+          </div>
+          <div class="row">
+            <span>Studio</span><strong>{{ anime.studio }}</strong>
+          </div>
+          <div class="row">
+            <span>Diffusion</span><strong>{{ anime.date_diffusion }}</strong>
+          </div>
+          <div class="row">
+            <span>Note moyenne</span><strong class="accent">{{ anime.rating }} / 10</strong>
+          </div>
         </div>
       </aside>
 
       <main>
         <div class="tags">
-          <span v-for="g in genres" :key="g">{{ g }}</span>
+          <span v-for="g in genres" :key="g" class="chip">{{ g }}</span>
         </div>
 
         <h1>{{ anime.title }}</h1>
@@ -162,48 +181,66 @@ function formatDate(date) {
             {{ isFavorite ? '★ Favori' : 'Favoris' }}
           </button>
         </div>
-        <p v-if="!currentUser">
+        <p v-if="!currentUser" class="hint">
           <RouterLink to="/login">Connectez-vous</RouterLink> pour gérer votre collection.
         </p>
 
-        <section>
+        <section class="synopsis">
           <h2>Synopsis</h2>
           <p>{{ anime.description }}</p>
         </section>
 
         <section class="box">
-          <h2>Derniers épisodes</h2>
-          <p>{{ episodes.length }} / {{ anime.nb_episodes }} disponibles</p>
-          <ul>
+          <div class="section-head">
+            <h2>Derniers épisodes</h2>
+            <span class="count">{{ episodes.length }} / {{ anime.nb_episodes }} disponibles</span>
+          </div>
+
+          <ul v-if="latestEpisodes.length" class="episodes">
             <li v-for="ep in latestEpisodes" :key="ep.id">
-              Ép. {{ ep.number }} · {{ ep.title }} · {{ ep.duration }} min
+              <span class="ep-num">Ép. {{ ep.number }}</span>
+              <span class="ep-title">{{ ep.title }}</span>
+              <span class="ep-duration">{{ ep.duration }} min</span>
             </li>
           </ul>
-          <p v-if="episodes.length === 0">Aucun épisode pour le moment.</p>
+          <p v-else class="empty">Aucun épisode pour le moment.</p>
         </section>
 
         <section class="box">
-          <h2>Commentaires</h2>
-          <p>{{ comments.length }} commentaires</p>
+          <div class="section-head">
+            <h2>Commentaires</h2>
+            <span class="count">
+              {{ comments.length }} commentaire{{ comments.length > 1 ? 's' : '' }}
+            </span>
+          </div>
 
-          <form v-if="currentUser" @submit.prevent="submitComment">
+          <form v-if="currentUser" class="comment-form" @submit.prevent="submitComment">
             <textarea
               v-model="newComment"
               placeholder="Partagez votre avis sur cet anime..."
               required
             ></textarea>
-            <button type="submit" :disabled="isPosting">Publier le commentaire</button>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" :disabled="isPosting">
+                Publier le commentaire
+              </button>
+            </div>
           </form>
-          <p v-else>
+          <p v-else class="hint">
             <RouterLink to="/login">Connectez-vous</RouterLink> pour laisser un commentaire.
           </p>
 
-          <p v-if="commentError">{{ commentError }}</p>
+          <p v-if="commentError" class="error">{{ commentError }}</p>
 
           <div v-for="c in comments" :key="c.id" class="comment">
-            <strong>{{ c.username ?? 'Anonyme' }}</strong>
-            <span> · {{ formatDate(c.created_at) }}</span>
-            <p>{{ c.content }}</p>
+            <span class="avatar">{{ initials(c.username) }}</span>
+            <div class="comment-body">
+              <div class="comment-head">
+                <strong>{{ c.username ?? 'Anonyme' }}</strong>
+                <span class="date">{{ timeAgo(c.created_at) }}</span>
+              </div>
+              <p>{{ c.content }}</p>
+            </div>
           </div>
         </section>
       </main>
@@ -212,52 +249,220 @@ function formatDate(date) {
 </template>
 
 <style scoped>
+.back {
+  display: inline-block;
+  margin-bottom: 1.25rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
 .layout {
-  display: flex;
+  display: grid;
+  grid-template-columns: 260px 1fr;
   gap: 2rem;
-  margin-top: 1rem;
+  align-items: start;
 }
-aside {
-  width: 260px;
-}
-aside img {
+
+.cover {
   width: 100%;
   aspect-ratio: 2 / 3;
   object-fit: cover;
-  border: 1px solid black;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
 }
-main {
-  flex: 1;
-}
+
 .box {
-  border: 1px solid black;
-  padding: 1rem;
-  margin-top: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  margin-top: 1.25rem;
 }
+
+.info h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.4rem 0;
+  border-top: 1px solid var(--border);
+  font-size: 0.8rem;
+}
+.row span {
+  color: var(--muted);
+}
+.accent {
+  color: var(--accent);
+}
+
 .tags {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
 }
-.tags span {
-  border: 1px solid black;
-  padding: 0 0.5rem;
+h1 {
+  margin: 0.75rem 0 1rem;
+  font-size: 2.2rem;
 }
+
 .actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
-  margin: 1rem 0;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+.actions button {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.5rem 1rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.actions button:hover:not(:disabled) {
+  border-color: var(--accent);
 }
 .actions button.active {
-  font-weight: bold;
-  border: 2px solid black;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
 }
-textarea {
+.actions button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.hint {
+  margin: 0.75rem 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.synopsis h2 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.1rem;
+}
+.synopsis p {
+  margin: 0;
+}
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 0.75rem;
+}
+.section-head h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.count {
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-family: ui-monospace, monospace;
+}
+
+.episodes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.episodes li {
+  display: grid;
+  grid-template-columns: 4rem 1fr auto;
+  gap: 1rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+.ep-num {
+  color: var(--accent);
+  font-family: ui-monospace, monospace;
+}
+.ep-duration {
+  color: var(--muted);
+  font-family: ui-monospace, monospace;
+}
+.empty {
+  margin: 0;
+  color: var(--muted);
+}
+
+.comment-form textarea {
   width: 100%;
-  min-height: 80px;
+  min-height: 90px;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  font-family: inherit;
+  resize: vertical;
 }
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.5rem;
+}
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.error {
+  color: var(--accent);
+  font-size: 0.85rem;
+}
+
 .comment {
-  border-top: 1px solid black;
+  display: flex;
+  gap: 0.75rem;
+  padding: 1rem 0 0;
   margin-top: 1rem;
-  padding-top: 0.5rem;
+  border-top: 1px solid var(--border);
+}
+.avatar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.comment-body {
+  flex: 1;
+}
+.comment-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.85rem;
+}
+.date {
+  color: var(--muted);
+  font-family: ui-monospace, monospace;
+  font-size: 0.75rem;
+}
+.comment-body p {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 800px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  aside {
+    max-width: 260px;
+  }
 }
 </style>

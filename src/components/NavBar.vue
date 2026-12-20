@@ -20,10 +20,10 @@ function isActive(link) {
   return path === '/' ? route.path === '/' : route.path.startsWith(path)
 }
 
-// pseudo saisi à l'inscription, sinon l'email
 const displayName = computed(
-  () => props.user?.user_metadata?.username ?? props.user?.email,
+  () => props.user?.user_metadata?.username ?? props.user?.email ?? '',
 )
+const initials = computed(() => displayName.value.slice(0, 2).toUpperCase())
 </script>
 
 <template>
@@ -44,7 +44,10 @@ const displayName = computed(
     </div>
 
     <div v-if="user" class="auth">
-      <span class="username">{{ displayName }}</span>
+      <RouterLink to="/profile" class="user">
+        <span class="avatar">{{ initials }}</span>
+        <span class="username">{{ displayName }}</span>
+      </RouterLink>
       <button type="button" class="btn btn-outline" @click="$emit('logout')">
         Déconnexion
       </button>
@@ -52,69 +55,86 @@ const displayName = computed(
 
     <div v-else class="auth">
       <RouterLink to="/login" class="btn btn-outline">Se connecter</RouterLink>
-      <RouterLink to="/signup" class="btn btn-filled">S'inscrire</RouterLink>
+      <RouterLink to="/signup" class="btn btn-primary">S'inscrire</RouterLink>
     </div>
   </header>
 </template>
 
 <style scoped>
 .navbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
+  gap: 0.75rem 1.5rem;
   padding: 0.75rem 1.5rem;
-  border-bottom: 1px solid var(--border);
   background: var(--bg);
+  border-bottom: 1px solid var(--border);
 }
+
 .left {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 2rem;
+  gap: 0.75rem 2rem;
 }
+
 .logo {
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text);
   text-decoration: none;
 }
+
 .links {
   display: flex;
   gap: 1.25rem;
 }
 .links a {
-  color: var(--text);
-  text-decoration: none;
-  font-size: 0.9rem;
   padding-bottom: 2px;
+  border-bottom: 2px solid transparent;
+  color: var(--text);
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+.links a:hover {
+  color: var(--accent);
 }
 .links a.active {
   color: var(--accent);
-  border-bottom: 2px solid var(--accent);
+  border-bottom-color: var(--accent);
 }
+
 .auth {
   display: flex;
   align-items: center;
   gap: 0.5rem;
 }
+
+.user {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-right: 0.5rem;
+  color: var(--text);
+  text-decoration: none;
+}
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
 .username {
   font-size: 0.9rem;
-  margin-right: 0.5rem;
-}
-.btn {
-  text-decoration: none;
-  font-family: inherit;
-  font-size: 0.85rem;
   font-weight: 600;
-  padding: 0.5rem 1rem;
-  border-radius: 4px;
-  border: 1px solid var(--accent);
-  cursor: pointer;
-}
-.btn-outline {
-  color: var(--accent);
-  background: transparent;
-}
-.btn-filled {
-  color: white;
-  background: var(--accent);
 }
 </style>
